@@ -8,20 +8,29 @@ C/C++ · Rust · Go · kernel networking · Netlink / VXLAN · eBPF / XDP · res
 
 I work on the implementation details behind security failures: state transitions, memory ownership, validation order, and boundaries that break when data changes representation or crosses into another subsystem. My work spans the Linux network stack, userspace protocol implementations, runtimes, package managers, and security-sensitive tooling.
 
-[Kernel commits](https://github.com/torvalds/linux/commit/599d0e97610f09162d84c4ede4164628c066921e) · [Research](RESEARCH.md) · [Upstream work](UPSTREAM.md) · [Advisories](https://github.com/advisories?query=credit%3Athesmartshadow) · [thesmartshadow.dev](https://thesmartshadow.dev)
+[Kernel commits](#linux-kernel) · [Research](RESEARCH.md) · [Upstream work](UPSTREAM.md) · [Advisories](https://github.com/advisories?query=credit%3Athesmartshadow) · [thesmartshadow.dev](https://thesmartshadow.dev)
 
 ---
 
 ## Linux kernel
 
-**[vxlan: vnifilter: validate the VXLAN_VNIFILTER_ENTRY nest](https://github.com/torvalds/linux/commit/599d0e97610f09162d84c4ede4164628c066921e)**  
-`599d0e97610f` · `net-next` · merged into `torvalds/linux`
+Four merged kernel patches across the Networking and Bluetooth subsystems: one in mainline and three in maintainer trees.
 
-`vxlan_vnifilter_process()` processed entries while their nested attributes were still being validated individually. A malformed later entry could reject the request after an earlier entry had already been installed and an `RTM_NEWTUNNEL` notification sent. The change binds `VXLAN_VNIFILTER_ENTRY` to `vni_filter_entry_policy` using `NLA_POLICY_NESTED()`, validating the message's entry attributes before dispatch.
+### Networking — VXLAN / Netlink
 
-The [VXLAN VNIFILTER patch series](https://lore.kernel.org/netdev/20261014123814.388557-1-alishmery18@gmail.com/) extends into VNI range limits, netlink dump semantics, per-message bounds, allocation accounting, and forwarding selftests. The work involves `GFP_KERNEL_ACCOUNT`, `GFP_ATOMIC`, memcg behavior, rhashtable and FDB lifetime, and the practical constraints of memory allocation inside kernel locking paths.
+- [`599d0e97610f` — vxlan: vnifilter: validate the VXLAN_VNIFILTER_ENTRY nest](https://github.com/torvalds/linux/commit/599d0e97610f09162d84c4ede4164628c066921e) · mainline
+- [`4d00df6019f8` — vxlan: vnifilter: reject VNIs outside the 24-bit space](https://git.kernel.org/netdev/net-next/c/4d00df6019f8) · net-next
+- [`39508fb293a9` — vxlan: vnifilter: account per-VNI memory to memcg](https://git.kernel.org/netdev/net-next/c/39508fb293a9) · net-next
 
-[Mainline commit](https://github.com/torvalds/linux/commit/599d0e97610f09162d84c4ede4164628c066921e) · [Netdev series](https://lore.kernel.org/netdev/20261014123814.388557-1-alishmery18@gmail.com/) · [Upstream changes](UPSTREAM.md)
+The changes address nested Netlink policy validation before dispatch, VNI range correctness, and memory-cgroup accounting for VXLAN VNI-filter allocations.
+
+### Bluetooth — SCO
+
+- [`b238288b7cfd` — Bluetooth: SCO: avoid deadlock in sco_conn_free()](https://git.kernel.org/bluetooth/bluetooth-next/c/b238288b7cfd) · bluetooth-next
+
+The change resolves a kernel deadlock involving socket locking, synchronous work cancellation, and connection reference lifetime.
+
+[Netdev series](https://lore.kernel.org/netdev/20261014123814.388557-1-alishmery18@gmail.com/) · [Upstream changes](UPSTREAM.md)
 
 ## Vulnerability research
 
