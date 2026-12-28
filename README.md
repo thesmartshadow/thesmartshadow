@@ -2,6 +2,8 @@
 
 **Linux Kernel Development & Networking | Zero-Day Vulnerability Research | Low-Level Systems & Security Engineering | Binary Exploitation**
 
+Third-year Cybersecurity Engineering student at the University of Hilla.
+
 `thesmartshadow`
 
 C/C++ · Rust · Go · kernel networking · Netlink / VXLAN · eBPF / XDP · resource accounting · reverse engineering · memory safety · exploit validation · protocol security · sandboxing · filesystem and privilege boundaries · upstream patches · regression tests
